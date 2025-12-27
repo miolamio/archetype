@@ -45,7 +45,7 @@ export async function loadQuestions(): Promise<Question[]> {
 
         resolve(questions);
       },
-      error: (error) => {
+      error: (error: Error) => {
         reject(error);
       },
     });
