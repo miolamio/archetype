@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ARCHETYPES, Scores } from '@/lib/types';
+import { ARCHETYPES_CONTENT } from '@/lib/archetypes-content';
 import { pluralizePoints } from '@/lib/utils-text';
-import { Trophy } from 'lucide-react';
+import { Trophy, ArrowRight } from 'lucide-react';
 
 interface ResultsCardProps {
   scores: Scores;
@@ -19,6 +21,9 @@ export function ResultsCard({ scores, onRestart }: ResultsCardProps) {
 
   const primary = sortedArchetypes[0];
   const secondary = sortedArchetypes[1];
+  
+  const primaryContent = ARCHETYPES_CONTENT[primary.key];
+  const secondaryContent = secondary.score >= 35 ? ARCHETYPES_CONTENT[secondary.key] : null;
 
   return (
     <Card className="w-full">
@@ -37,28 +42,50 @@ export function ResultsCard({ scores, onRestart }: ResultsCardProps) {
             <h3 className="text-sm font-medium text-muted-foreground mb-1">
               Основной архетип
             </h3>
-            <div className="flex items-center justify-between">
-              <span className="text-2xl font-bold">{primary.label}</span>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-2xl font-bold">{primaryContent.emoji} {primary.label}</span>
               <span className="text-xl font-semibold text-primary">
                 {pluralizePoints(primary.score)}
               </span>
             </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              {primaryContent.essence}
+            </p>
+            <Link 
+              href={`/archetype/${primaryContent.slug}`}
+              target="_blank"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+            >
+              Подробнее об архетипе
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          {secondary.score >= 35 && (
+          {secondaryContent && (
             <div className="p-6 rounded-lg bg-secondary">
               <h3 className="text-sm font-medium text-muted-foreground mb-1">
                 Вторичный архетип
               </h3>
-              <div className="flex items-center justify-between">
-                <span className="text-xl font-semibold">{secondary.label}</span>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xl font-semibold">{secondaryContent.emoji} {secondary.label}</span>
                 <span className="text-lg font-medium text-muted-foreground">
                   {pluralizePoints(secondary.score)}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground mt-2">
-                Рассмотрите гибридную модель, комбинирующую оба архетипа
+              <p className="text-sm text-muted-foreground mb-3">
+                {secondaryContent.essence}
               </p>
+              <p className="text-sm text-muted-foreground mb-4">
+                Рассмотрите гибридную модель, комбинирующую оба архетипа.
+              </p>
+              <Link 
+                href={`/archetype/${secondaryContent.slug}`}
+                target="_blank"
+                className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
+              >
+                Подробнее об архетипе
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           )}
         </div>
